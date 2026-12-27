@@ -123,7 +123,7 @@ window.addEventListener("appinstalled", () => {
 <script>
 const DEFAULT_SUPABASE_URL="https://wnpcjtlgjsylyrknwsza.supabase.co";const DEFAULT_SUPABASE_ANON_KEY="sb_publishable_hq0reQunEA_h2Z9_jlN_sg_MKMJ7l_T";let supabaseClient=null;let currentUser=null;let resetTargetEmail=null;let currentFilteredReports=[];let allUserReportsCache=[];let newReportConnections=[];let allConnectionsCache=[];let currentEditReportId=null;
 let customLists={title:[],area:[],labour:[]}; let currentCustomType=null;
-let newReportImages=[];let allImagesCache=[];let imageTarget="new";let pendingGeoImage=null;let deleteImageTarget=null;const MAX_IMAGES=20;let lastCoords=null;let locationWatchId=null;let cameraStream=null;let liveAddress="";let lastAddressKey="";
+let newReportImages=[];let allImagesCache=[];let imageTarget="new";let pendingGeoImage=null;let deleteImageTarget=null;const MAX_IMAGES=20;let lastCoords=null;let locationWatchId=null;let cameraStream=null;let liveAddress="";let lastAddressKey="";let watchStartedAt=0;let sessionCoordsCount=0;
 
 function initDatabase(){const url=localStorage.getItem("sp_supabase_url")||DEFAULT_SUPABASE_URL;const key=localStorage.getItem("sp_supabase_key")||DEFAULT_SUPABASE_ANON_KEY;const badge=document.getElementById("dbStatusBadge");if(url&&key&&window.supabase){try{supabaseClient=window.supabase.createClient(url,key);badge.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>`;}catch(err){console.error(err);supabaseClient=null;}}else{supabaseClient=null;badge.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local DB Mode`;}}
 function getLocalUsers(){return JSON.parse(localStorage.getItem("sp_users")||"[]");}function setLocalUsers(u){localStorage.setItem("sp_users",JSON.stringify(u));}
@@ -420,7 +420,7 @@ function handleAddTempConnection(){
 }
 function renderNewReportConnections(){const cont=document.getElementById("newReportConnList");cont.innerHTML="";newReportConnections.forEach((c)=>{const div=document.createElement("div");div.className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs";div.innerHTML=`<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold">${c.conn_number}</span><span class="font-bold text-white">${escapeHtml(c.conn_name||'-')}</span><span class="text-slate-400">${escapeHtml(c.mobile_number||'')}</span></div><button onclick="removeTempConnection('${c.tempId}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-xmark"></i></button>`;cont.appendChild(div);});}
 function removeTempConnection(tid){newReportConnections=newReportConnections.filter(c=>c.tempId!==tid);renderNewReportConnections();calculateNewReportTotals();}
-function openNewReportPage(){["count63","count90","count110","extra63","extra90","extra110"].forEach(id=>document.getElementById(id).value="");document.getElementById("reportNoteInput").value="";newReportConnections=[];newReportImages=[];renderNewReportConnections();renderNewReportImages();startLocationWatch();calculateNewReportTotals();const sd=document.getElementById("homeDateInput").value||getTodayISO();document.getElementById("newReportDateBadge").textContent="Date: "+formatDisplayDate(sd);showPage("page-new-report");}
+function openNewReportPage(){["count63","count90","count110","extra63","extra90","extra110"].forEach(id=>document.getElementById(id).value="");document.getElementById("reportNoteInput").value="";newReportConnections=[];newReportImages=[];renderNewReportConnections();renderNewReportImages();stopImageSession();calculateNewReportTotals();const sd=document.getElementById("homeDateInput").value||getTodayISO();document.getElementById("newReportDateBadge").textContent="Date: "+formatDisplayDate(sd);showPage("page-new-report");}
 function calculateNewReportTotals(){
   const c63=parseInt(document.getElementById("count63").value||"0",10);
   const c90=parseInt(document.getElementById("count90").value||"0",10);
@@ -439,7 +439,7 @@ async function handleSaveReport(){if(!currentUser) return;const rd=document.getE
   const c63=parseInt(document.getElementById("count63").value||"0",10);const c90=parseInt(document.getElementById("count90").value||"0",10);const c110=parseInt(document.getElementById("count110").value||"0",10);
   const e63=parseFloat(document.getElementById("extra63").value||"0")||0;const e90=parseFloat(document.getElementById("extra90").value||"0")||0;const e110=parseFloat(document.getElementById("extra110").value||"0")||0;
   const payload={user_email:currentUser.email,report_date:rd,location_title:st,area_name:ar,labour_name:lb,count_63:c63,extra_63:e63,total_63:(c63*6)+e63,count_90:c90,extra_90:e90,total_90:(c90*6)+e90,count_110:c110,extra_110:e110,total_110:(c110*6)+e110,connections:newReportConnections.reduce((s,c)=>s+Number(c.conn_number||0),0),note:note};
-  try{await dbUpdateUserDefaults(currentUser.email,st,ar,lb);const saved=await dbInsertReport(payload);for(const cc of newReportConnections){await dbInsertConnection({report_id:String(saved.id),user_email:currentUser.email,conn_number:cc.conn_number,conn_name:cc.conn_name,mobile_number:cc.mobile_number});}for(const imgData of newReportImages){await dbInsertImage({report_id:String(saved.id),user_email:currentUser.email,image_data:imgData});}showToast("Data Saved",2000);await loadCustomLists();switchMainTab("home");}catch(err){console.error(err);showToast("Error saving report",2000);}}
+  try{await dbUpdateUserDefaults(currentUser.email,st,ar,lb);const saved=await dbInsertReport(payload);for(const cc of newReportConnections){await dbInsertConnection({report_id:String(saved.id),user_email:currentUser.email,conn_number:cc.conn_number,conn_name:cc.conn_name,mobile_number:cc.mobile_number});}for(const imgData of newReportImages){await dbInsertImage({report_id:String(saved.id),user_email:currentUser.email,image_data:imgData});}stopImageSession();showToast("Data Saved",2000);await loadCustomLists();switchMainTab("home");}catch(err){console.error(err);showToast("Error saving report",2000);}}
 function populateYearDropdown(){const ys=document.getElementById("filterYearSelect");const cy=new Date().getFullYear();ys.innerHTML="";const overallOpt=document.createElement("option");overallOpt.value="ALL"; overallOpt.textContent="Overall";ys.appendChild(overallOpt);for(let y=cy-4;y<=cy+4;y++){const o=document.createElement("option");o.value=String(y); o.textContent=String(y);if(y===cy) o.selected=true;ys.appendChild(o);}}
 function populateAreaLabourDropdowns(reps){
   const as=document.getElementById("filterAreaSelect");const ls=document.getElementById("filterLabourSelect");
@@ -496,10 +496,10 @@ async function handleUpdateConnection(){const id=document.getElementById("editCo
 function openDeleteConnection(cid){document.getElementById("deleteConnId").value=cid;document.getElementById("deleteConnectionModal").classList.remove("hidden");}
 function closeDeleteConnectionModal(){document.getElementById("deleteConnectionModal").classList.add("hidden");}
 async function confirmDeleteConnection(){const id=document.getElementById("deleteConnId").value;await dbDeleteConnection(id);closeDeleteConnectionModal();await refreshFilterView();if(currentEditReportId){renderEditConnections(currentEditReportId);}showToast("Connection Deleted");}
-function openEditReportModal(rid){const rep=currentFilteredReports.find(r=>String(r.id)===String(rid)); if(!rep) return; currentEditReportId=rep.id; document.getElementById("editReportId").value=rep.id;document.getElementById("editDate").value=rep.report_date;document.getElementById("editTitle").value=rep.location_title||"Savarkundla";document.getElementById("editArea").value=rep.area_name||"";document.getElementById("editLabour").value=rep.labour_name||"";document.getElementById("editNote").value=rep.note||"";document.getElementById("editCount63").value=rep.count_63||0;document.getElementById("editExtra63").value=rep.extra_63||0;document.getElementById("editCount90").value=rep.count_90||0;document.getElementById("editExtra90").value=rep.extra_90||0;document.getElementById("editCount110").value=rep.count_110||0;document.getElementById("editExtra110").value=rep.extra_110||0;renderEditConnections(rid);renderEditImages();startLocationWatch();document.getElementById("editReportModal").classList.remove("hidden");}
+function openEditReportModal(rid){const rep=currentFilteredReports.find(r=>String(r.id)===String(rid)); if(!rep) return; currentEditReportId=rep.id; document.getElementById("editReportId").value=rep.id;document.getElementById("editDate").value=rep.report_date;document.getElementById("editTitle").value=rep.location_title||"Savarkundla";document.getElementById("editArea").value=rep.area_name||"";document.getElementById("editLabour").value=rep.labour_name||"";document.getElementById("editNote").value=rep.note||"";document.getElementById("editCount63").value=rep.count_63||0;document.getElementById("editExtra63").value=rep.extra_63||0;document.getElementById("editCount90").value=rep.count_90||0;document.getElementById("editExtra90").value=rep.extra_90||0;document.getElementById("editCount110").value=rep.count_110||0;document.getElementById("editExtra110").value=rep.extra_110||0;renderEditConnections(rid);renderEditImages();stopImageSession();document.getElementById("editReportModal").classList.remove("hidden");}
 function renderEditConnections(reportId){const list=document.getElementById("editReportConnList");const conns=allConnectionsCache.filter(c=>String(c.report_id)===String(reportId));if(conns.length===0){list.innerHTML=`<p class="text- text-slate-500 text-center py-2">No Connections Added</p>`;return;}list.innerHTML="";conns.forEach(c=>{const d=document.createElement("div");d.className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs";d.innerHTML=`<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold text-">${c.conn_number}</span><span class="font-bold text-white">${escapeHtml(c.conn_name||'-')}</span><span class="text-slate-400 text-">${escapeHtml(c.mobile_number||'')}</span></div><div class="flex gap-1.5"><button onclick="openConnectionEdit('${c.id}')" class="px-2 py-1 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 text- font-bold"><i class="fa-solid fa-pen"></i> Edit</button><button onclick="openDeleteConnection('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-600/20 text-rose-400 border border-rose-500/30 text- font-bold"><i class="fa-solid fa-trash"></i> Delete</button></div>`;list.appendChild(d);});}
 function openAddConnectionFromEdit(){openConnectionDialog();}
-function closeEditReportModal(){document.getElementById("editReportModal").classList.add("hidden");currentEditReportId=null;}
+function closeEditReportModal(){document.getElementById("editReportModal").classList.add("hidden");currentEditReportId=null;stopImageSession();}
 async function submitEditReport(){
   const id=document.getElementById("editReportId").value;
   const c63=parseInt(document.getElementById("editCount63").value||"0",10);const e63=parseFloat(document.getElementById("editExtra63").value||"0")||0;
@@ -611,13 +611,19 @@ function imageStripHtml(src,idx,viewFn,delFn){return `<div class="flex items-cen
 function renderNewReportImages(){document.getElementById("imageCountText").textContent=`${newReportImages.length} / 20`;document.getElementById("newReportImageList").innerHTML=newReportImages.map((src,i)=>imageStripHtml(src,i,`viewImageBySrc(newReportImages[${i}])`,`openDeleteImage('new',${i})`)).join("");}
 function renderEditImages(){const imgs=allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId));document.getElementById("editImageCountText").textContent=`${imgs.length} / 20`;document.getElementById("editReportImageList").innerHTML=imgs.length?imgs.map((im,i)=>imageStripHtml(im.image_data,i,`viewImageById('${im.id}')`,`openDeleteImage('edit','${im.id}')`)).join(""):`<p class="text-[11px] text-slate-500 text-center py-2">No Images Added</p>`;}
 function currentImageCount(){return imageTarget==="edit"?allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId)).length:newReportImages.length;}
-function startAddImage(target){imageTarget=target;if(currentImageCount()>=MAX_IMAGES){showToast("Maximum 20 image j thai shake, navo report banavo",2500);return;}startLocationWatch();openCamera();}
+function startAddImage(target){imageTarget=target;if(currentImageCount()>=MAX_IMAGES){showToast("Maximum 20 image j thai shake, navo report banavo",2500);return;}openCamera();}
+function stopImageSession(){
+  if(locationWatchId!==null){navigator.geolocation.clearWatch(locationWatchId);locationWatchId=null;}
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  lastCoords=null;liveAddress="";lastAddressKey="";sessionCoordsCount=0;
+}
 function startLocationWatch(){
-  if(!navigator.geolocation) return;
-  if(locationWatchId!==null) navigator.geolocation.clearWatch(locationWatchId);
+  if(!navigator.geolocation||locationWatchId!==null) return;
+  watchStartedAt=Date.now();
   locationWatchId=navigator.geolocation.watchPosition(async p=>{
-    lastCoords=p.coords;updateGeoOverlay();
-    const key=p.coords.latitude.toFixed(4)+","+p.coords.longitude.toFixed(4);
+    if(p.timestamp<watchStartedAt) return;
+    lastCoords=p.coords;sessionCoordsCount++;updateGeoOverlay();
+    const key=p.coords.latitude.toFixed(3)+","+p.coords.longitude.toFixed(3);
     if(key!==lastAddressKey){lastAddressKey=key;const a=await reverseAddress(p.coords.latitude,p.coords.longitude);if(a){liveAddress=a;updateGeoOverlay();}}
   },err=>{const el=document.getElementById("geoOverlayAccuracy");if(el) el.textContent="Location permission Allow karo, to j precise location aavse";},
   {enableHighAccuracy:true,timeout:20000,maximumAge:0});
@@ -641,45 +647,46 @@ function updateGeoOverlay(){
   if(lastCoords){
     document.getElementById("geoOverlayLatLon").textContent=`Lat ${lastCoords.latitude.toFixed(6)}, Lon ${lastCoords.longitude.toFixed(6)}  |  Labour: ${g.labour||"-"}`;
     const acc=Math.round(lastCoords.accuracy||999);
-    if(acc<=20){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
+    if(acc<=15&&sessionCoordsCount>=2){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
     else{accEl.textContent=`Precise location leto che... Accuracy: ${acc} m`;accEl.className="text-amber-400 font-bold text-xs mt-1";btn.classList.add("opacity-40");}
   }
 }
 async function openCamera(){
   updateGeoOverlay();
+  document.getElementById("cameraModal").classList.remove("hidden");
+  startLocationWatch();
+  if(cameraStream&&cameraStream.active){updateGeoOverlay();return;}
   try{
     cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
     document.getElementById("cameraVideo").srcObject=cameraStream;
-    document.getElementById("cameraModal").classList.remove("hidden");
-    startLocationWatch();updateGeoOverlay();
+    updateGeoOverlay();
   }catch(e){
     console.error(e);
+    document.getElementById("cameraModal").classList.add("hidden");
     const inp=document.getElementById("cameraInput");inp.value="";inp.click();
   }
 }
-function closeCamera(){
-  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-  document.getElementById("cameraModal").classList.add("hidden");
-}
+function closeCamera(){document.getElementById("cameraModal").classList.add("hidden");}
 function drawGeoBar(ctx,W,H,coords,address){
   const g=geoTitleAreaLabour();
-  const barH=Math.max(190,Math.round(H*0.24));
-  ctx.fillStyle="rgba(0,0,0,0.88)";ctx.fillRect(0,H,W,barH);
-  ctx.fillStyle="#facc15";ctx.font=`bold ${Math.round(W*0.032)}px Arial`;let y=H+Math.round(barH*0.18);
-  ctx.fillText(`${g.title||"Site"}${g.area?" - "+g.area:""}`,18,y);y+=Math.round(barH*0.16);
-  ctx.fillStyle="#ffffff";ctx.font=`${Math.round(W*0.026)}px Arial`;
-  y=wrapGeoText(ctx,address||"Address not available",18,y,W-36,Math.round(barH*0.14));
-  ctx.fillText(`Lat ${coords.latitude.toFixed(6)}, Lon ${coords.longitude.toFixed(6)}`,18,y);y+=Math.round(barH*0.14);
+  const barH=Math.max(240,Math.round(H*0.30));
+  ctx.fillStyle="rgba(0,0,0,0.90)";ctx.fillRect(0,H,W,barH);
+  ctx.fillStyle="#facc15";ctx.font=`bold ${Math.round(W*0.040)}px Arial`;let y=H+Math.round(barH*0.17);
+  ctx.fillText(`${g.title||"Site"}${g.area?" - "+g.area:""}`,20,y);y+=Math.round(barH*0.16);
+  ctx.fillStyle="#ffffff";ctx.font=`${Math.round(W*0.033)}px Arial`;
+  y=wrapGeoText(ctx,address||"Address leto che...",20,y,W-40,Math.round(barH*0.15));
+  ctx.fillText(`Lat ${coords.latitude.toFixed(6)}, Lon ${coords.longitude.toFixed(6)}`,20,y);y+=Math.round(barH*0.15);
   const time=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  ctx.fillText(`Labour: ${g.labour||"-"}   |   ${formatDisplayDate(g.date)}  ${time}`,18,y);
+  ctx.fillText(`Labour: ${g.labour||"-"}`,20,y);y+=Math.round(barH*0.15);
+  ctx.fillText(`${formatDisplayDate(g.date)}  ${time}`,20,y);
   return barH;
 }
 function capturePhoto(){
-  if(!lastCoords||(lastCoords.accuracy||999)>20){showToast("Precise location aave tya sudhi raah juo",2500);return;}
+  if(!lastCoords||(lastCoords.accuracy||999)>15||sessionCoordsCount<2){showToast("Precise location aave tya sudhi raah juo",2500);return;}
   const video=document.getElementById("cameraVideo");
   const scale=Math.min(1,1280/video.videoWidth);
   const W=Math.round(video.videoWidth*scale),H=Math.round(video.videoHeight*scale);
-  const barH=Math.max(190,Math.round(H*0.24));
+  const barH=Math.max(240,Math.round(H*0.30));
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H+barH;
   const ctx=canvas.getContext("2d");ctx.drawImage(video,0,0,W,H);
   drawGeoBar(ctx,W,H,lastCoords,liveAddress);
@@ -688,13 +695,21 @@ function capturePhoto(){
   document.getElementById("photoPreviewImg").src=pendingGeoImage;
   document.getElementById("photoPreviewModal").classList.remove("hidden");
 }
-async function reverseAddress(lat,lon){try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4000);const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,{signal:ctrl.signal});const j=await r.json();return j.display_name||"";}catch(e){return "";}}
+async function reverseAddress(lat,lon){
+  try{
+    const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4000);
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lon}`,{signal:ctrl.signal});
+    const j=await r.json();const a=j.address||{};
+    const parts=[a.road||a.neighbourhood||a.suburb||a.village||a.town||"",a.suburb&&a.road?a.suburb:"",a.city||a.town||a.village||a.county||"",a.state_district||"",a.state||"",a.postcode||""].filter(Boolean);
+    return [...new Set(parts)].join(", ")||j.display_name||"";
+  }catch(e){return "";}
+}
 function wrapGeoText(ctx,text,x,y,maxW,lh){const words=String(text).split(" ");let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w;}else line=test;}if(line){ctx.fillText(line,x,y);y+=lh;}return y;}
 async function makeGeoTaggedImage(file){
   if(!lastCoords) throw new Error("Precise location nathi");
   const bmp=await createImageBitmap(file);const scale=Math.min(1,1280/bmp.width);
   const W=Math.round(bmp.width*scale),H=Math.round(bmp.height*scale);
-  const barH=Math.max(190,Math.round(H*0.24));
+  const barH=Math.max(240,Math.round(H*0.30));
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H+barH;
   const ctx=canvas.getContext("2d");ctx.drawImage(bmp,0,0,W,H);
   drawGeoBar(ctx,W,H,lastCoords,liveAddress);
