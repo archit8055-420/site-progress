@@ -105,6 +105,7 @@ window.addEventListener("appinstalled", () => {
 <div id="editReportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-4 max-h- overflow-y-auto shadow-2xl"><div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-base font-extrabold text-white">Edit Report</h3><button onclick="closeEditReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div><input type="hidden" id="editReportId" /><div class="space-y-3 text-xs"><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-slate-400 font-semibold mb-1">Date</label><input id="editDate" type="date" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-slate-400 font-semibold mb-1">Title (City/Site)</label><input id="editTitle" type="text" class="input-field w-full px-3 py-2 rounded-lg font-bold text-amber-400" /></div></div><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-slate-400 font-semibold mb-1">Area</label><input id="editArea" type="text" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-slate-400 font-semibold mb-1">Labour Name</label><input id="editLabour" type="text" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div><label class="block text-amber-400 font-semibold mb-1"><i class="fa-solid fa-sticky-note mr-1"></i>Note</label><textarea id="editNote" placeholder="Enter note..." class="input-field w-full px-3 py-2 rounded-lg min-h- resize-none"></textarea></div><div class="border-t border-slate-800 pt-2"><p class="font-bold text-slate-300 mb-2">Pipes Count & Extra MTR</p><div class="grid grid-cols-2 gap-2 mb-2"><div><label class="block text-amber-400 font-bold mb-1">63MM Pipe Count</label><input id="editCount63" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-amber-400 font-bold mb-1">63MM +MTR</label><input id="editExtra63" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div class="grid grid-cols-2 gap-2 mb-2"><div><label class="block text-emerald-400 font-bold mb-1">90MM Pipe Count</label><input id="editCount90" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-emerald-400 font-bold mb-1">90MM +MTR</label><input id="editExtra90" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-cyan-400 font-bold mb-1">110MM Pipe Count</label><input id="editCount110" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-cyan-400 font-bold mb-1">110MM +MTR</label><input id="editExtra110" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div></div><div class="border-t border-slate-800 pt-3 space-y-2"><div class="flex items-center justify-between"><p class="font-bold text-purple-400">Connections (Patti)</p><button onclick="openAddConnectionFromEdit()" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-400 border border-amber-500/30 text- font-bold"><i class="fa-solid fa-plus"></i> Add</button></div><div id="editReportConnList" class="space-y-2 max-h-48 overflow-y-auto"></div></div><div class="border-t border-slate-800 pt-3 space-y-2"><div class="flex items-center justify-between"><p class="font-bold text-cyan-400">Images</p><span id="editImageCountText" class="text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-lg">0 / 20</span></div><button onclick="startAddImage('edit')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 font-bold text-sm border border-cyan-500/30 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-camera"></i><span>Add Image</span></button><div id="editReportImageList" class="space-y-2 max-h-48 overflow-y-auto"></div></div></div><button onclick="submitEditReport()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">Done - Update Report</button></div></div>
 
 <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+<div id="cameraModal" class="hidden fixed inset-0 z-[80] bg-black"><video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video><div class="absolute left-0 right-0 bottom-24 bg-black/85 px-4 py-3"><p id="geoOverlayTitle" class="text-amber-400 font-bold text-sm"></p><p id="geoOverlayAddress" class="text-white text-xs mt-1">Precise location leto che...</p><p id="geoOverlayLatLon" class="text-white text-xs mt-1"></p><p id="geoOverlayAccuracy" class="text-rose-400 font-bold text-xs mt-1">GPS signal leto che...</p></div><button onclick="closeCamera()" class="absolute bottom-6 left-6 w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button><button id="captureBtn" onclick="capturePhoto()" class="absolute bottom-6 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white border-4 border-slate-400 shadow-2xl flex items-center justify-center transition opacity-40"><i class="fa-solid fa-camera text-slate-800 text-xl"></i></button></div>
 <div id="photoPreviewModal" class="hidden fixed inset-0 z-[80] bg-black"><img id="photoPreviewImg" class="w-full h-full object-contain" /><div id="photoProcessing" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center text-white font-bold text-sm">Geo-Tag lagave che... Location leto...</div><button onclick="cancelPhotoPreview()" class="absolute bottom-6 left-6 w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button><button onclick="confirmPhotoPreview()" class="absolute bottom-6 right-6 w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-check"></i></button></div>
 <div id="imageViewModal" class="hidden fixed inset-0 z-[85] bg-black/95 flex items-center justify-center p-3" onclick="this.classList.add('hidden')"><img id="imageViewImg" class="max-w-full max-h-full object-contain rounded-xl" /><button class="absolute top-5 right-5 w-11 h-11 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
 <div id="deleteImageModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-5 text-center space-y-4 shadow-2xl"><div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto"><i class="fa-solid fa-triangle-exclamation text-xl"></i></div><p class="text-sm font-bold text-white">your image is delete</p><div class="grid grid-cols-2 gap-2.5 pt-2"><button onclick="closeDeleteImageModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700">Cancel</button><button onclick="confirmDeleteImage()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Delete</button></div></div></div>
@@ -122,7 +123,7 @@ window.addEventListener("appinstalled", () => {
 <script>
 const DEFAULT_SUPABASE_URL="https://wnpcjtlgjsylyrknwsza.supabase.co";const DEFAULT_SUPABASE_ANON_KEY="sb_publishable_hq0reQunEA_h2Z9_jlN_sg_MKMJ7l_T";let supabaseClient=null;let currentUser=null;let resetTargetEmail=null;let currentFilteredReports=[];let allUserReportsCache=[];let newReportConnections=[];let allConnectionsCache=[];let currentEditReportId=null;
 let customLists={title:[],area:[],labour:[]}; let currentCustomType=null;
-let newReportImages=[];let allImagesCache=[];let imageTarget="new";let pendingGeoImage=null;let deleteImageTarget=null;const MAX_IMAGES=20;let lastCoords=null;let locationWatchId=null;
+let newReportImages=[];let allImagesCache=[];let imageTarget="new";let pendingGeoImage=null;let deleteImageTarget=null;const MAX_IMAGES=20;let lastCoords=null;let locationWatchId=null;let cameraStream=null;let liveAddress="";let lastAddressKey="";
 
 function initDatabase(){const url=localStorage.getItem("sp_supabase_url")||DEFAULT_SUPABASE_URL;const key=localStorage.getItem("sp_supabase_key")||DEFAULT_SUPABASE_ANON_KEY;const badge=document.getElementById("dbStatusBadge");if(url&&key&&window.supabase){try{supabaseClient=window.supabase.createClient(url,key);badge.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>`;}catch(err){console.error(err);supabaseClient=null;}}else{supabaseClient=null;badge.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local DB Mode`;}}
 function getLocalUsers(){return JSON.parse(localStorage.getItem("sp_users")||"[]");}function setLocalUsers(u){localStorage.setItem("sp_users",JSON.stringify(u));}
@@ -610,35 +611,93 @@ function imageStripHtml(src,idx,viewFn,delFn){return `<div class="flex items-cen
 function renderNewReportImages(){document.getElementById("imageCountText").textContent=`${newReportImages.length} / 20`;document.getElementById("newReportImageList").innerHTML=newReportImages.map((src,i)=>imageStripHtml(src,i,`viewImageBySrc(newReportImages[${i}])`,`openDeleteImage('new',${i})`)).join("");}
 function renderEditImages(){const imgs=allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId));document.getElementById("editImageCountText").textContent=`${imgs.length} / 20`;document.getElementById("editReportImageList").innerHTML=imgs.length?imgs.map((im,i)=>imageStripHtml(im.image_data,i,`viewImageById('${im.id}')`,`openDeleteImage('edit','${im.id}')`)).join(""):`<p class="text-[11px] text-slate-500 text-center py-2">No Images Added</p>`;}
 function currentImageCount(){return imageTarget==="edit"?allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId)).length:newReportImages.length;}
-function startAddImage(target){imageTarget=target;if(currentImageCount()>=MAX_IMAGES){showToast("Maximum 20 image j thai shake, navo report banavo",2500);return;}startLocationWatch();const inp=document.getElementById("cameraInput");inp.value="";inp.click();}
-function startLocationWatch(){if(!navigator.geolocation||locationWatchId!==null) return;locationWatchId=navigator.geolocation.watchPosition(p=>{lastCoords=p.coords;},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});}
-function getLiveLocation(){return new Promise(res=>{
-  if(lastCoords) return res(lastCoords);
-  if(!navigator.geolocation) return res(null);
-  let done=false;const finish=c=>{if(!done){done=true;res(c);}};
-  navigator.geolocation.getCurrentPosition(p=>{lastCoords=p.coords;finish(p.coords);},()=>finish(lastCoords),{enableHighAccuracy:false,timeout:3000,maximumAge:60000});
-  setTimeout(()=>finish(lastCoords),3200);
-});}
-async function reverseAddress(lat,lon){try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),2500);const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,{signal:ctrl.signal});const j=await r.json();return j.display_name||"";}catch(e){return "";}}
-function wrapGeoText(ctx,text,x,y,maxW,lh){const words=String(text).split(" ");let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w;}else line=test;}if(line){ctx.fillText(line,x,y);y+=lh;}return y;}
-async function makeGeoTaggedImage(file){
-  const coords=await getLiveLocation();let address="Location not available",latLon="";
-  if(coords){latLon=`Lat ${coords.latitude.toFixed(6)}, Lon ${coords.longitude.toFixed(6)}`;address=await reverseAddress(coords.latitude,coords.longitude)||latLon;}
+function startAddImage(target){imageTarget=target;if(currentImageCount()>=MAX_IMAGES){showToast("Maximum 20 image j thai shake, navo report banavo",2500);return;}startLocationWatch();openCamera();}
+function startLocationWatch(){
+  if(!navigator.geolocation) return;
+  if(locationWatchId!==null) navigator.geolocation.clearWatch(locationWatchId);
+  locationWatchId=navigator.geolocation.watchPosition(async p=>{
+    lastCoords=p.coords;updateGeoOverlay();
+    const key=p.coords.latitude.toFixed(4)+","+p.coords.longitude.toFixed(4);
+    if(key!==lastAddressKey){lastAddressKey=key;const a=await reverseAddress(p.coords.latitude,p.coords.longitude);if(a){liveAddress=a;updateGeoOverlay();}}
+  },err=>{const el=document.getElementById("geoOverlayAccuracy");if(el) el.textContent="Location permission Allow karo, to j precise location aavse";},
+  {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function geoTitleAreaLabour(){
   const isEdit=imageTarget==="edit";
-  const title=isEdit?document.getElementById("editTitle").value:document.getElementById("homeSiteTitle").value;
-  const area=isEdit?document.getElementById("editArea").value:document.getElementById("homeAreaInput").value;
-  const labour=isEdit?document.getElementById("editLabour").value:document.getElementById("homeLabourInput").value;
-  const date=isEdit?document.getElementById("editDate").value:(document.getElementById("homeDateInput").value||getTodayISO());
-  const time=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  const bmp=await createImageBitmap(file);const scale=Math.min(1,1280/bmp.width);const W=Math.round(bmp.width*scale),H=Math.round(bmp.height*scale);const barH=Math.max(190,Math.round(H*0.24));
-  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H+barH;const ctx=canvas.getContext("2d");ctx.drawImage(bmp,0,0,W,H);
+  return {
+    title:isEdit?document.getElementById("editTitle").value:document.getElementById("homeSiteTitle").value,
+    area:isEdit?document.getElementById("editArea").value:document.getElementById("homeAreaInput").value,
+    labour:isEdit?document.getElementById("editLabour").value:document.getElementById("homeLabourInput").value,
+    date:isEdit?document.getElementById("editDate").value:(document.getElementById("homeDateInput").value||getTodayISO())
+  };
+}
+function updateGeoOverlay(){
+  const t=document.getElementById("geoOverlayTitle");if(!t) return;
+  const g=geoTitleAreaLabour();
+  t.textContent=`${g.title||"Site"}${g.area?" - "+g.area:""}`;
+  document.getElementById("geoOverlayAddress").textContent=liveAddress||"Address leto che...";
+  const accEl=document.getElementById("geoOverlayAccuracy");
+  const btn=document.getElementById("captureBtn");
+  if(lastCoords){
+    document.getElementById("geoOverlayLatLon").textContent=`Lat ${lastCoords.latitude.toFixed(6)}, Lon ${lastCoords.longitude.toFixed(6)}  |  Labour: ${g.labour||"-"}`;
+    const acc=Math.round(lastCoords.accuracy||999);
+    if(acc<=20){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
+    else{accEl.textContent=`Precise location leto che... Accuracy: ${acc} m`;accEl.className="text-amber-400 font-bold text-xs mt-1";btn.classList.add("opacity-40");}
+  }
+}
+async function openCamera(){
+  updateGeoOverlay();
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
+    document.getElementById("cameraVideo").srcObject=cameraStream;
+    document.getElementById("cameraModal").classList.remove("hidden");
+    startLocationWatch();updateGeoOverlay();
+  }catch(e){
+    console.error(e);
+    const inp=document.getElementById("cameraInput");inp.value="";inp.click();
+  }
+}
+function closeCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  document.getElementById("cameraModal").classList.add("hidden");
+}
+function drawGeoBar(ctx,W,H,coords,address){
+  const g=geoTitleAreaLabour();
+  const barH=Math.max(190,Math.round(H*0.24));
   ctx.fillStyle="rgba(0,0,0,0.88)";ctx.fillRect(0,H,W,barH);
   ctx.fillStyle="#facc15";ctx.font=`bold ${Math.round(W*0.032)}px Arial`;let y=H+Math.round(barH*0.18);
-  ctx.fillText(`${title||"Site"}${area?" - "+area:""}`,18,y);y+=Math.round(barH*0.16);
+  ctx.fillText(`${g.title||"Site"}${g.area?" - "+g.area:""}`,18,y);y+=Math.round(barH*0.16);
   ctx.fillStyle="#ffffff";ctx.font=`${Math.round(W*0.026)}px Arial`;
-  y=wrapGeoText(ctx,address,18,y,W-36,Math.round(barH*0.14));
-  if(latLon){ctx.fillText(latLon,18,y);y+=Math.round(barH*0.14);}
-  ctx.fillText(`Labour: ${labour||"-"}   |   ${formatDisplayDate(date)}  ${time}`,18,y);
+  y=wrapGeoText(ctx,address||"Address not available",18,y,W-36,Math.round(barH*0.14));
+  ctx.fillText(`Lat ${coords.latitude.toFixed(6)}, Lon ${coords.longitude.toFixed(6)}`,18,y);y+=Math.round(barH*0.14);
+  const time=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  ctx.fillText(`Labour: ${g.labour||"-"}   |   ${formatDisplayDate(g.date)}  ${time}`,18,y);
+  return barH;
+}
+function capturePhoto(){
+  if(!lastCoords||(lastCoords.accuracy||999)>20){showToast("Precise location aave tya sudhi raah juo",2500);return;}
+  const video=document.getElementById("cameraVideo");
+  const scale=Math.min(1,1280/video.videoWidth);
+  const W=Math.round(video.videoWidth*scale),H=Math.round(video.videoHeight*scale);
+  const barH=Math.max(190,Math.round(H*0.24));
+  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H+barH;
+  const ctx=canvas.getContext("2d");ctx.drawImage(video,0,0,W,H);
+  drawGeoBar(ctx,W,H,lastCoords,liveAddress);
+  pendingGeoImage=canvas.toDataURL("image/jpeg",0.82);
+  closeCamera();
+  document.getElementById("photoPreviewImg").src=pendingGeoImage;
+  document.getElementById("photoPreviewModal").classList.remove("hidden");
+}
+async function reverseAddress(lat,lon){try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4000);const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,{signal:ctrl.signal});const j=await r.json();return j.display_name||"";}catch(e){return "";}}
+function wrapGeoText(ctx,text,x,y,maxW,lh){const words=String(text).split(" ");let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w;}else line=test;}if(line){ctx.fillText(line,x,y);y+=lh;}return y;}
+async function makeGeoTaggedImage(file){
+  if(!lastCoords) throw new Error("Precise location nathi");
+  const bmp=await createImageBitmap(file);const scale=Math.min(1,1280/bmp.width);
+  const W=Math.round(bmp.width*scale),H=Math.round(bmp.height*scale);
+  const barH=Math.max(190,Math.round(H*0.24));
+  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H+barH;
+  const ctx=canvas.getContext("2d");ctx.drawImage(bmp,0,0,W,H);
+  drawGeoBar(ctx,W,H,lastCoords,liveAddress);
   return canvas.toDataURL("image/jpeg",0.82);
 }
 document.getElementById("cameraInput").addEventListener("change",async function(e){
