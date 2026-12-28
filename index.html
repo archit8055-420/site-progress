@@ -277,7 +277,7 @@ function populateLoginAutofill(){
     document.getElementById("loginPassword").value = pw;
   }, 150);
 }
-function switchMainTab(t){["home","filter","profile"].forEach(x=>{const b=document.getElementById("navBtn-"+x);b.className=x===t?"flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-blue-400 font-bold transition":"flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition";});if(t==="home")showPage("page-home");else if(t==="filter"){showPage("page-filter");initFilterDefaultsAndLoad();}else if(t==="profile"){showPage("page-profile");renderProfilePage();}}
+function switchMainTab(t){startLocationWatch();["home","filter","profile"].forEach(x=>{const b=document.getElementById("navBtn-"+x);b.className=x===t?"flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-blue-400 font-bold transition":"flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition";});if(t==="home")showPage("page-home");else if(t==="filter"){showPage("page-filter");initFilterDefaultsAndLoad();}else if(t==="profile"){showPage("page-profile");renderProfilePage();}}
 async function handleRegister(){
   const un=document.getElementById("regUsername").value.trim();
   const em=document.getElementById("regEmail").value.trim().toLowerCase();
@@ -420,7 +420,7 @@ function handleAddTempConnection(){
 }
 function renderNewReportConnections(){const cont=document.getElementById("newReportConnList");cont.innerHTML="";newReportConnections.forEach((c)=>{const div=document.createElement("div");div.className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs";div.innerHTML=`<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold">${c.conn_number}</span><span class="font-bold text-white">${escapeHtml(c.conn_name||'-')}</span><span class="text-slate-400">${escapeHtml(c.mobile_number||'')}</span></div><button onclick="removeTempConnection('${c.tempId}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-xmark"></i></button>`;cont.appendChild(div);});}
 function removeTempConnection(tid){newReportConnections=newReportConnections.filter(c=>c.tempId!==tid);renderNewReportConnections();calculateNewReportTotals();}
-function openNewReportPage(){["count63","count90","count110","extra63","extra90","extra110"].forEach(id=>document.getElementById(id).value="");document.getElementById("reportNoteInput").value="";newReportConnections=[];newReportImages=[];renderNewReportConnections();renderNewReportImages();calculateNewReportTotals();const sd=document.getElementById("homeDateInput").value||getTodayISO();document.getElementById("newReportDateBadge").textContent="Date: "+formatDisplayDate(sd);showPage("page-new-report");}
+function openNewReportPage(){["count63","count90","count110","extra63","extra90","extra110"].forEach(id=>document.getElementById(id).value="");document.getElementById("reportNoteInput").value="";newReportConnections=[];newReportImages=[];renderNewReportConnections();renderNewReportImages();startLocationWatch();calculateNewReportTotals();const sd=document.getElementById("homeDateInput").value||getTodayISO();document.getElementById("newReportDateBadge").textContent="Date: "+formatDisplayDate(sd);showPage("page-new-report");}
 function calculateNewReportTotals(){
   const c63=parseInt(document.getElementById("count63").value||"0",10);
   const c90=parseInt(document.getElementById("count90").value||"0",10);
@@ -496,7 +496,7 @@ async function handleUpdateConnection(){const id=document.getElementById("editCo
 function openDeleteConnection(cid){document.getElementById("deleteConnId").value=cid;document.getElementById("deleteConnectionModal").classList.remove("hidden");}
 function closeDeleteConnectionModal(){document.getElementById("deleteConnectionModal").classList.add("hidden");}
 async function confirmDeleteConnection(){const id=document.getElementById("deleteConnId").value;await dbDeleteConnection(id);closeDeleteConnectionModal();await refreshFilterView();if(currentEditReportId){renderEditConnections(currentEditReportId);}showToast("Connection Deleted");}
-function openEditReportModal(rid){const rep=currentFilteredReports.find(r=>String(r.id)===String(rid)); if(!rep) return; currentEditReportId=rep.id; document.getElementById("editReportId").value=rep.id;document.getElementById("editDate").value=rep.report_date;document.getElementById("editTitle").value=rep.location_title||"Savarkundla";document.getElementById("editArea").value=rep.area_name||"";document.getElementById("editLabour").value=rep.labour_name||"";document.getElementById("editNote").value=rep.note||"";document.getElementById("editCount63").value=rep.count_63||0;document.getElementById("editExtra63").value=rep.extra_63||0;document.getElementById("editCount90").value=rep.count_90||0;document.getElementById("editExtra90").value=rep.extra_90||0;document.getElementById("editCount110").value=rep.count_110||0;document.getElementById("editExtra110").value=rep.extra_110||0;renderEditConnections(rid);renderEditImages();document.getElementById("editReportModal").classList.remove("hidden");}
+function openEditReportModal(rid){const rep=currentFilteredReports.find(r=>String(r.id)===String(rid)); if(!rep) return; currentEditReportId=rep.id; document.getElementById("editReportId").value=rep.id;document.getElementById("editDate").value=rep.report_date;document.getElementById("editTitle").value=rep.location_title||"Savarkundla";document.getElementById("editArea").value=rep.area_name||"";document.getElementById("editLabour").value=rep.labour_name||"";document.getElementById("editNote").value=rep.note||"";document.getElementById("editCount63").value=rep.count_63||0;document.getElementById("editExtra63").value=rep.extra_63||0;document.getElementById("editCount90").value=rep.count_90||0;document.getElementById("editExtra90").value=rep.extra_90||0;document.getElementById("editCount110").value=rep.count_110||0;document.getElementById("editExtra110").value=rep.extra_110||0;renderEditConnections(rid);renderEditImages();startLocationWatch();document.getElementById("editReportModal").classList.remove("hidden");}
 function renderEditConnections(reportId){const list=document.getElementById("editReportConnList");const conns=allConnectionsCache.filter(c=>String(c.report_id)===String(reportId));if(conns.length===0){list.innerHTML=`<p class="text- text-slate-500 text-center py-2">No Connections Added</p>`;return;}list.innerHTML="";conns.forEach(c=>{const d=document.createElement("div");d.className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs";d.innerHTML=`<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold text-">${c.conn_number}</span><span class="font-bold text-white">${escapeHtml(c.conn_name||'-')}</span><span class="text-slate-400 text-">${escapeHtml(c.mobile_number||'')}</span></div><div class="flex gap-1.5"><button onclick="openConnectionEdit('${c.id}')" class="px-2 py-1 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 text- font-bold"><i class="fa-solid fa-pen"></i> Edit</button><button onclick="openDeleteConnection('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-600/20 text-rose-400 border border-rose-500/30 text- font-bold"><i class="fa-solid fa-trash"></i> Delete</button></div>`;list.appendChild(d);});}
 function openAddConnectionFromEdit(){openConnectionDialog();}
 function closeEditReportModal(){document.getElementById("editReportModal").classList.add("hidden");currentEditReportId=null;}
@@ -620,33 +620,40 @@ async function requestPermissionsOnce(){
     document.getElementById("cameraVideo").srcObject=cameraStream;
   }catch(e){cameraStream=null;}
 }
-function startLocationWatch(){
-  if(!navigator.geolocation||locationWatchId!==null) return;
-  watchStartedAt=Date.now();
-  locationWatchId=navigator.geolocation.watchPosition(async position=>{
-    if(position.timestamp<watchStartedAt) return;
-    const location={
-      latitude:position.coords.latitude,
-      longitude:position.coords.longitude,
-      accuracy:position.coords.accuracy,
-      timestamp:position.timestamp
+function startLocationWatch() {
+  if (!navigator.geolocation || locationWatchId !== null) return;
+  watchStartedAt = Date.now();
+  locationWatchId = navigator.geolocation.watchPosition(async position => {
+    const location = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+      timestamp: position.timestamp || Date.now()
     };
-    if(
-      !bestLocation ||
-      Date.now()-bestLocation.timestamp>5000 ||
-      location.accuracy<=bestLocation.accuracy
-    ){
-      bestLocation=location;
+    if (!bestLocation || Date.now() - bestLocation.timestamp > 5000 || location.accuracy <= bestLocation.accuracy) {
+      bestLocation = location;
     }
-    sessionCoordsCount++;updateGeoOverlay();
-    const key=bestLocation.latitude.toFixed(4)+","+bestLocation.longitude.toFixed(4);
-    if(key!==lastAddressKey){lastAddressKey=key;const a=await reverseAddress(bestLocation.latitude,bestLocation.longitude);if(a){liveAddress=a;updateGeoOverlay();}}
-  },err=>{
+    sessionCoordsCount++;
+    updateGeoOverlay();
+    const key = bestLocation.latitude.toFixed(4) + "," + bestLocation.longitude.toFixed(4);
+    if (key !== lastAddressKey) {
+      lastAddressKey = key;
+      const a = await reverseAddress(bestLocation.latitude, bestLocation.longitude);
+      if (a) {
+        liveAddress = a;
+        updateGeoOverlay();
+      }
+    }
+  }, err => {
+    console.warn("GPS Watch Error:", err.message);
     const el=document.getElementById("geoOverlayAccuracy");
-    if(err.code===1){locationWatchId=null;if(el) el.textContent="Location permission Allow karo, to j precise location aavse";}
+    if (err.code === 1) { locationWatchId = null; if(el) el.textContent="Location permission Allow karo, to j precise location aavse"; }
     else if(el) el.textContent="Mobile nu Location chalu karo, automatic aavi jashe";
-  },
-  {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  }, {
+    enableHighAccuracy: true,
+    timeout: 15000,
+    maximumAge: 3000
+  });
 }
 function geoTitleAreaLabour(){
   const isEdit=imageTarget==="edit";
@@ -667,7 +674,7 @@ function updateGeoOverlay(){
   if(bestLocation){
     document.getElementById("geoOverlayLatLon").textContent=`Lat ${bestLocation.latitude.toFixed(6)}, Lon ${bestLocation.longitude.toFixed(6)}  |  Labour: ${g.labour||"-"}`;
     const acc=Math.round(bestLocation.accuracy||999);
-    if(acc<=15&&sessionCoordsCount>=2&&Date.now()-bestLocation.timestamp<=5000){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
+    if(acc<=35&&sessionCoordsCount>=2&&Date.now()-bestLocation.timestamp<=5000){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
     else{accEl.textContent=`Precise location leto che... Accuracy: ${acc} m`;accEl.className="text-amber-400 font-bold text-xs mt-1";btn.classList.add("opacity-40");}
   }
 }
@@ -702,7 +709,7 @@ function drawGeoBar(ctx,W,H,coords,address){
   return barH;
 }
 function capturePhoto(){
-  if(!bestLocation||(bestLocation.accuracy||999)>15||sessionCoordsCount<2||Date.now()-bestLocation.timestamp>5000){showToast("Precise location aave tya sudhi raah juo",2500);return;}
+  if(!bestLocation||(bestLocation.accuracy||999)>35||sessionCoordsCount<2||Date.now()-bestLocation.timestamp>5000){showToast("Precise location aave tya sudhi raah juo",2500);return;}
   const video=document.getElementById("cameraVideo");
   const scale=Math.min(1,1280/video.videoWidth);
   const W=Math.round(video.videoWidth*scale),H=Math.round(video.videoHeight*scale);
@@ -725,8 +732,6 @@ async function reverseAddress(lat, lon) {
     );
     const j = await r.json();
     const a = j.address || {};
-
-    // Vadhu Indian address fields check karo
     const parts = [
       j.name || a.building || a.amenity || a.shop || "",
       a.house_number || "",
@@ -737,9 +742,7 @@ async function reverseAddress(lat, lon) {
       a.state || "",
       a.postcode || ""
     ].filter(Boolean);
-
     const clean = [...new Set(parts)].join(", ");
-    // Jo clean ma khali 2 j shabd hoy (jem ke "Bhavnagar, Gujarat") to display_name vapro
     if (parts.length <= 2 && j.display_name) {
       return j.display_name;
     }
