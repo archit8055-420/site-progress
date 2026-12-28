@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Site Progress" />
 
-<script src="https://cdn.tailwindcss.com">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
   let deferredPrompt = null;
 
 if ("serviceWorker" in navigator) {
@@ -722,31 +723,35 @@ function capturePhoto(){
   document.getElementById("photoPreviewImg").src=pendingGeoImage;
   document.getElementById("photoPreviewModal").classList.remove("hidden");
 }
+const OLA_API_KEY = "YQOFmRBYTgYcEeOWpLtITDt7xU6nfptr8Upv6xdM";
+
 async function reverseAddress(lat, lon) {
   try {
     const ctrl = new AbortController();
-    setTimeout(() => ctrl.abort(), 4500);
+    setTimeout(() => ctrl.abort(), 5000);
+    const revUrl = `https://api.olamaps.io/places/v1/reverse-geocode?latlng=${lat},${lon}&api_key=${OLA_API_KEY}`;
+    const nearUrl = `https://api.olamaps.io/places/v1/nearbysearch?layers=venue&location=${lat},${lon}&radius=120&api_key=${OLA_API_KEY}`;
+    const [revRes, nearRes] = await Promise.all([
+      fetch(revUrl, { signal: ctrl.signal }).then(r => r.json()).catch(() => ({})),
+      fetch(nearUrl, { signal: ctrl.signal }).then(r => r.json()).catch(() => ({}))
+    ]);
+    const place = revRes?.results?.[0];
+    const baseAddress = place?.formatted_address || "";
+    const nearest = nearRes?.predictions?.[0];
+    const landmarkName = nearest?.structured_formatting?.main_text || nearest?.name || "";
+    if (landmarkName && baseAddress && !baseAddress.toLowerCase().includes(landmarkName.toLowerCase())) {
+      return `Near ${landmarkName}, ${baseAddress}`;
+    }
+    if (baseAddress) return baseAddress;
+  } catch (e) {
+    console.warn("Ola Maps Error:", e);
+  }
+  try {
     const r = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lon}`,
-      { signal: ctrl.signal }
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lon}`
     );
     const j = await r.json();
-    const a = j.address || {};
-    const parts = [
-      j.name || a.building || a.amenity || a.shop || "",
-      a.house_number || "",
-      a.road || a.residential || a.quarter || a.neighbourhood || a.suburb || a.hamlet || "",
-      a.city_district || a.suburb || "",
-      a.city || a.town || a.village || a.county || "",
-      a.state_district || "",
-      a.state || "",
-      a.postcode || ""
-    ].filter(Boolean);
-    const clean = [...new Set(parts)].join(", ");
-    if (parts.length <= 2 && j.display_name) {
-      return j.display_name;
-    }
-    return clean || j.display_name || "";
+    return j.display_name || "";
   } catch (e) {
     return "";
   }
