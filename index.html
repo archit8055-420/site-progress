@@ -106,7 +106,7 @@ window.addEventListener("appinstalled", () => {
 <div id="editReportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl"><div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-base font-extrabold text-white">Edit Report</h3><button onclick="closeEditReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div><input type="hidden" id="editReportId" /><div class="space-y-3 text-xs"><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-slate-400 font-semibold mb-1">Date</label><input id="editDate" type="date" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-slate-400 font-semibold mb-1">Title (City/Site)</label><input id="editTitle" type="text" class="input-field w-full px-3 py-2 rounded-lg font-bold text-amber-400" /></div></div><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-slate-400 font-semibold mb-1">Area</label><input id="editArea" type="text" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-slate-400 font-semibold mb-1">Labour Name</label><input id="editLabour" type="text" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div><label class="block text-amber-400 font-semibold mb-1"><i class="fa-solid fa-sticky-note mr-1"></i>Note</label><textarea id="editNote" placeholder="Enter note..." class="input-field w-full px-3 py-2 rounded-lg min-h- resize-none"></textarea></div><div class="border-t border-slate-800 pt-2"><p class="font-bold text-slate-300 mb-2">Pipes Count & Extra MTR</p><div class="grid grid-cols-2 gap-2 mb-2"><div><label class="block text-amber-400 font-bold mb-1">63MM Pipe Count</label><input id="editCount63" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-amber-400 font-bold mb-1">63MM +MTR</label><input id="editExtra63" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div class="grid grid-cols-2 gap-2 mb-2"><div><label class="block text-emerald-400 font-bold mb-1">90MM Pipe Count</label><input id="editCount90" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-emerald-400 font-bold mb-1">90MM +MTR</label><input id="editExtra90" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-cyan-400 font-bold mb-1">110MM Pipe Count</label><input id="editCount110" type="text" inputmode="numeric" oninput="sanitizeWholeNumber(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div><div><label class="block text-cyan-400 font-bold mb-1">110MM +MTR</label><input id="editExtra110" type="text" inputmode="decimal" oninput="sanitizeDecimal(this)" class="input-field w-full px-3 py-2 rounded-lg" /></div></div></div><div class="border-t border-slate-800 pt-3 space-y-2"><div class="flex items-center justify-between"><p class="font-bold text-purple-400">Connections (Patti)</p><button onclick="openAddConnectionFromEdit()" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-400 border border-amber-500/30 text- font-bold"><i class="fa-solid fa-plus"></i> Add</button></div><div id="editReportConnList" class="space-y-2 max-h-48 overflow-y-auto"></div></div><div class="border-t border-slate-800 pt-3 space-y-2"><div class="flex items-center justify-between"><p class="font-bold text-cyan-400">Images</p><span id="editImageCountText" class="text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-lg">0 / 20</span></div><button onclick="startAddImage('edit')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 font-bold text-sm border border-cyan-500/30 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-camera"></i><span>Add Image</span></button><div id="editReportImageList" class="space-y-2 max-h-48 overflow-y-auto"></div></div></div><button onclick="submitEditReport()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">Done - Update Report</button></div></div>
 
 <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-<div id="cameraModal" class="hidden fixed inset-0 z-[80] bg-black"><video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video><div class="absolute left-0 right-0 bottom-24 bg-black/85 px-4 py-3"><p id="geoOverlayTitle" class="text-amber-400 font-bold text-sm"></p><p id="geoOverlayAddress" class="text-white text-xs mt-1">Precise location leto che...</p><p id="geoOverlayLatLon" class="text-white text-xs mt-1"></p><p id="geoOverlayAccuracy" class="text-rose-400 font-bold text-xs mt-1">GPS signal leto che...</p></div><button onclick="closeCamera()" class="absolute bottom-6 left-6 w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button><button id="captureBtn" onclick="capturePhoto()" class="absolute bottom-6 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white border-4 border-slate-400 shadow-2xl flex items-center justify-center transition opacity-40"><i class="fa-solid fa-camera text-slate-800 text-xl"></i></button></div>
+<div id="cameraModal" class="hidden fixed inset-0 z-[80] bg-black"><video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video><div class="absolute left-0 right-0 bottom-24 bg-black/85 px-4 py-3"><p id="geoOverlayTitle" class="text-amber-400 font-bold text-sm"></p><p id="geoOverlayAddress" class="text-white text-xs mt-1">Fetching location...</p><p id="geoOverlayLatLon" class="text-white text-xs mt-1"></p><p id="geoOverlayDate" class="text-white text-xs mt-1"></p><p id="geoOverlayAccuracy" class="text-rose-400 font-bold text-xs mt-1">Fetching location...</p></div><button onclick="closeCamera()" class="absolute bottom-6 left-6 w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button><button id="captureBtn" onclick="capturePhoto()" class="absolute bottom-6 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white border-4 border-slate-400 shadow-2xl flex items-center justify-center transition opacity-40"><i class="fa-solid fa-camera text-slate-800 text-xl"></i></button></div>
 <div id="photoPreviewModal" class="hidden fixed inset-0 z-[80] bg-black"><img id="photoPreviewImg" class="w-full h-full object-contain" /><div id="photoProcessing" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center text-white font-bold text-sm">Geo-Tag lagave che... Location leto...</div><button onclick="cancelPhotoPreview()" class="absolute bottom-6 left-6 w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button><button onclick="confirmPhotoPreview()" class="absolute bottom-6 right-6 w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-2xl shadow-2xl flex items-center justify-center transition"><i class="fa-solid fa-check"></i></button></div>
 <div id="imageViewModal" class="hidden fixed inset-0 z-[85] bg-black/95 flex items-center justify-center p-3" onclick="this.classList.add('hidden')"><img id="imageViewImg" class="max-w-full max-h-full object-contain rounded-xl" /><button class="absolute top-5 right-5 w-11 h-11 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
 <div id="deleteImageModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-5 text-center space-y-4 shadow-2xl"><div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto"><i class="fa-solid fa-triangle-exclamation text-xl"></i></div><p class="text-sm font-bold text-white">your image is delete</p><div class="grid grid-cols-2 gap-2.5 pt-2"><button onclick="closeDeleteImageModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700">Cancel</button><button onclick="confirmDeleteImage()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Delete</button></div></div></div>
@@ -648,8 +648,8 @@ function startLocationWatch() {
   }, err => {
     console.warn("GPS Watch Error:", err.message);
     const el=document.getElementById("geoOverlayAccuracy");
-    if (err.code === 1) { locationWatchId = null; if(el) el.textContent="Location permission Allow karo, to j precise location aavse"; }
-    else if(el) el.textContent="Mobile nu Location chalu karo, automatic aavi jashe";
+    if (err.code === 1) { locationWatchId = null; if(el) el.textContent="Please allow location permission for precise location"; }
+    else if(el) el.textContent="Please turn on mobile location, it will update automatically";
   }, {
     enableHighAccuracy: true,
     timeout: 15000,
@@ -665,18 +665,25 @@ function geoTitleAreaLabour(){
     date:isEdit?document.getElementById("editDate").value:(document.getElementById("homeDateInput").value||getTodayISO())
   };
 }
+function currentDateTimeText(){
+  const now=new Date();
+  const date=now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  const time=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  return date+"  "+time;
+}
 function updateGeoOverlay(){
   const t=document.getElementById("geoOverlayTitle");if(!t) return;
   const g=geoTitleAreaLabour();
   t.textContent=`${g.title||"Site"}${g.area?" - "+g.area:""}`;
-  document.getElementById("geoOverlayAddress").textContent=liveAddress||"Address leto che...";
+  document.getElementById("geoOverlayAddress").textContent=liveAddress||"Fetching location...";
+  document.getElementById("geoOverlayDate").textContent=currentDateTimeText();
   const accEl=document.getElementById("geoOverlayAccuracy");
   const btn=document.getElementById("captureBtn");
   if(bestLocation){
-    document.getElementById("geoOverlayLatLon").textContent=`Lat ${bestLocation.latitude.toFixed(6)}, Lon ${bestLocation.longitude.toFixed(6)}  |  Labour: ${g.labour||"-"}`;
+    document.getElementById("geoOverlayLatLon").textContent=`Latitude ${bestLocation.latitude.toFixed(6)}, Longitude ${bestLocation.longitude.toFixed(6)}  |  Labour: ${g.labour||"-"}`;
     const acc=Math.round(bestLocation.accuracy||999);
-    if(acc<=35&&sessionCoordsCount>=2&&Date.now()-bestLocation.timestamp<=5000){accEl.textContent=`Precise Location Ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
-    else{accEl.textContent=`Precise location leto che... Accuracy: ${acc} m`;accEl.className="text-amber-400 font-bold text-xs mt-1";btn.classList.add("opacity-40");}
+    if(acc<=35&&sessionCoordsCount>=2&&Date.now()-bestLocation.timestamp<=5000){accEl.textContent=`Precise location ready (Accuracy: ${acc} m)`;accEl.className="text-emerald-400 font-bold text-xs mt-1";btn.classList.remove("opacity-40");}
+    else{accEl.textContent=`Fetching location... Accuracy: ${acc} m`;accEl.className="text-amber-400 font-bold text-xs mt-1";btn.classList.add("opacity-40");}
   }
 }
 async function openCamera(){
@@ -702,15 +709,14 @@ function drawGeoBar(ctx,W,H,coords,address){
   ctx.fillStyle="#facc15";ctx.font=`bold ${Math.round(W*0.040)}px Arial`;let y=H+Math.round(barH*0.17);
   ctx.fillText(`${g.title||"Site"}${g.area?" - "+g.area:""}`,20,y);y+=Math.round(barH*0.16);
   ctx.fillStyle="#ffffff";ctx.font=`${Math.round(W*0.033)}px Arial`;
-  y=wrapGeoText(ctx,address||"Address leto che...",20,y,W-40,Math.round(barH*0.15));
-  ctx.fillText(`Lat ${coords.latitude.toFixed(6)}, Lon ${coords.longitude.toFixed(6)}`,20,y);y+=Math.round(barH*0.15);
-  const time=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  y=wrapGeoText(ctx,address||"Fetching location...",20,y,W-40,Math.round(barH*0.15));
+  ctx.fillText(`Latitude ${coords.latitude.toFixed(6)}, Longitude ${coords.longitude.toFixed(6)}`,20,y);y+=Math.round(barH*0.15);
   ctx.fillText(`Labour: ${g.labour||"-"}`,20,y);y+=Math.round(barH*0.15);
-  ctx.fillText(`${formatDisplayDate(g.date)}  ${time}`,20,y);
+  ctx.fillText(currentDateTimeText(),20,y);
   return barH;
 }
 function capturePhoto(){
-  if(!bestLocation||(bestLocation.accuracy||999)>35||sessionCoordsCount<2||Date.now()-bestLocation.timestamp>5000){showToast("Precise location aave tya sudhi raah juo",2500);return;}
+  if(!bestLocation||(bestLocation.accuracy||999)>35||sessionCoordsCount<2||Date.now()-bestLocation.timestamp>5000){showToast("Fetching location, please wait",2500);return;}
   const video=document.getElementById("cameraVideo");
   const scale=Math.min(1,1280/video.videoWidth);
   const W=Math.round(video.videoWidth*scale),H=Math.round(video.videoHeight*scale);
@@ -758,7 +764,7 @@ async function reverseAddress(lat, lon) {
 }
 function wrapGeoText(ctx,text,x,y,maxW,lh){const words=String(text).split(" ");let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w;}else line=test;}if(line){ctx.fillText(line,x,y);y+=lh;}return y;}
 async function makeGeoTaggedImage(file){
-  if(!bestLocation) throw new Error("Precise location nathi");
+  if(!bestLocation) throw new Error("Fetching location, please wait");
   const bmp=await createImageBitmap(file);const scale=Math.min(1,1280/bmp.width);
   const W=Math.round(bmp.width*scale),H=Math.round(bmp.height*scale);
   const barH=Math.max(240,Math.round(H*0.30));
@@ -802,10 +808,10 @@ function addImagesToPdf(doc,images,startY){
   if(y>250){doc.addPage();y=18;}
   doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(0,0,0);doc.text("Images",15,y);y+=5;
   images.forEach((im,i)=>{
-    const props=doc.getImageProperties(im.image_data);const w=180;const h=w*props.height/props.width;
+    const props=doc.getImageProperties(im.image_data);let w=180;let h=w*props.height/props.width;if(h>235){h=235;w=h*props.width/props.height;}
     if(y+h+6>282){doc.addPage();y=15;}
     doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(0,0,0);doc.text("Image "+(i+1),15,y+4);y+=6;
-    doc.addImage(im.image_data,"JPEG",15,y,w,h);y+=h+8;
+    doc.addImage(im.image_data,"JPEG",(210-w)/2,y,w,h);y+=h+8;
   });
   return y;
 }
