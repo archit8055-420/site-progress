@@ -613,13 +613,46 @@ function renderNewReportImages(){document.getElementById("imageCountText").textC
 function renderEditImages(){const imgs=allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId));document.getElementById("editImageCountText").textContent=`${imgs.length} / 20`;document.getElementById("editReportImageList").innerHTML=imgs.length?imgs.map((im,i)=>imageStripHtml(im.image_data,i,`viewImageById('${im.id}')`,`openDeleteImage('edit','${im.id}')`)).join(""):`<p class="text-[11px] text-slate-500 text-center py-2">No Images Added</p>`;}
 function currentImageCount(){return imageTarget==="edit"?allImagesCache.filter(i=>String(i.report_id)===String(currentEditReportId)).length:newReportImages.length;}
 function startAddImage(target){imageTarget=target;if(currentImageCount()>=MAX_IMAGES){showToast("Maximum 20 image j thai shake, navo report banavo",2500);return;}openCamera();}
-async function requestPermissionsOnce(){
+async function checkAndShowFirstTimePermission() {
+  if (localStorage.getItem("sp_perm_setup_done") === "true") {
+    startLocationWatch();
+    return;
+  }
+  if (navigator.permissions) {
+    try {
+      const [loc, cam] = await Promise.all([
+        navigator.permissions.query({ name: "geolocation" }),
+        navigator.permissions.query({ name: "camera" })
+      ]);
+      if (loc.state === "granted" && cam.state === "granted") {
+        localStorage.setItem("sp_perm_setup_done", "true");
+        startLocationWatch();
+        return;
+      }
+    } catch (e) {}
+  }
+  document.getElementById("permSetupModal").classList.remove("hidden");
+}
+async function allowAllPermissionsOnce() {
   startLocationWatch();
-  if(cameraStream&&cameraStream.active) return;
-  try{
-    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
-    document.getElementById("cameraVideo").srcObject=cameraStream;
-  }catch(e){cameraStream=null;}
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width:{ideal:1920}, height:{ideal:1080} },
+      audio: false
+    });
+    cameraStream = stream;
+    const vid = document.getElementById("cameraVideo");
+    if (vid) vid.srcObject = stream;
+  } catch (e) {
+    console.warn("Camera permission skipped/denied:", e);
+  }
+  localStorage.setItem("sp_perm_setup_done", "true");
+  document.getElementById("permSetupModal").classList.add("hidden");
+  showToast("Setup Complete! Ready to use.", 2500);
+}
+function skipPermissionSetup() {
+  document.getElementById("permSetupModal").classList.add("hidden");
+  startLocationWatch();
 }
 function startLocationWatch() {
   if (!navigator.geolocation || locationWatchId !== null) return;
@@ -824,7 +857,7 @@ function toggleElement(id){const el=document.getElementById(id);if(el) el.classL
 function togglePasswordVisibility(id,btn){const inp=document.getElementById(id);const ic=btn.querySelector("i");if(inp.type==="password"){inp.type="text";ic.className="fa-regular fa-eye-slash text-sm";}else{inp.type="password";ic.className="fa-regular fa-eye text-sm";}}
 let toastTimer=null;function showToast(msg,d=2000){const t=document.getElementById("bottomToast");document.getElementById("bottomToastText").textContent=msg;t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),d);}
 function escapeHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-window.addEventListener("DOMContentLoaded",()=>{initDatabase();requestPermissionsOnce();
+window.addEventListener("DOMContentLoaded",()=>{initDatabase();checkAndShowFirstTimePermission();
     if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
@@ -839,5 +872,22 @@ populateLoginAutofill();setTodayOnHomeDate();populateYearDropdown();showPage("pa
     el.setAttribute("autocomplete", el.type === "password" ? "new-password" : "off");});
 });
 </script>
+<div id="permSetupModal" class="hidden fixed inset-0 z-[99] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+    <div class="w-14 h-14 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center mx-auto text-2xl">
+      <i class="fa-solid fa-location-crosshairs"></i>
+    </div>
+    <h3 class="text-lg font-extrabold text-white">One-Time Setup</h3>
+    <p class="text-xs text-slate-300 leading-relaxed">
+      Dar vakhte permission na aapvi pade ena mate niche click karine <strong>Camera</strong> ane <strong>Location</strong> ma <strong>"While using the app" (Allow)</strong> select kari lo.
+    </p>
+    <button onclick="allowAllPermissionsOnce()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">
+      Allow Camera & Location
+    </button>
+    <button onclick="skipPermissionSetup()" class="w-full py-2 text-xs text-slate-400 hover:text-white font-semibold">
+      Later
+    </button>
+  </div>
+</div>
 </body>
 </html>
